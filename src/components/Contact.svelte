@@ -1,16 +1,16 @@
 <script>
   const links = [
     {
-      name: "GitHub",
-      logo: "/images/github.svg",
-      href: "https://github.com/travisgalloway",
-      display: "github.com/travisgalloway",
+      name: 'GitHub',
+      logo: '/images/github.svg',
+      href: 'https://github.com/travisgalloway',
+      display: 'github.com/travisgalloway',
     },
     {
-      name: "LinkedIn",
-      logo: "/images/linkedin.svg",
-      href: "https://linkedin.com/in/travis-galloway",
-      display: "linkedin.com/in/travis-galloway",
+      name: 'LinkedIn',
+      logo: '/images/linkedin.svg',
+      href: 'https://linkedin.com/in/travis-galloway',
+      display: 'linkedin.com/in/travis-galloway',
     },
   ];
 </script>
@@ -19,8 +19,13 @@
   <div class="inner">
     <h2>Connect</h2>
     <div class="link-grid">
-      {#each links as link}
-        <a class="link" href={link.href} target="_blank" rel="noopener noreferrer">
+      {#each links as link (link.href)}
+        <a
+          class="link"
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <img
             src={link.logo}
             alt="{link.name} logo"

@@ -1,5 +1,5 @@
 <script>
-  import Lightbox from "./Lightbox.svelte";
+  import Lightbox from './Lightbox.svelte';
 
   let lightboxPhoto = $state(null);
 </script>
@@ -9,8 +9,8 @@
     <div class="hero-text">
       <h1 class="name">Travis Galloway</h1>
       <p class="blurb">
-        Software engineer in Northeast Minneapolis. I spend my time
-        tinkering, traveling, and biking between breweries.
+        Software engineer in Northeast Minneapolis. I spend my time tinkering,
+        traveling, and biking between breweries.
       </p>
       <div class="links">
         <a href="#contact">Connect</a>
@@ -20,11 +20,11 @@
       class="avatar-btn"
       onclick={() =>
         (lightboxPhoto = {
-          full: "/images/profile.jpeg",
-          description: "The day my wife discovered portrait mode on iPhone.",
-          city: "Havana",
-          country: "Cuba",
-          countryCode: "CU",
+          full: '/images/profile.jpeg',
+          description: 'The day my wife discovered portrait mode on iPhone.',
+          city: 'Havana',
+          country: 'Cuba',
+          countryCode: 'CU',
           lat: 23.1136,
           lng: -82.3666,
         })}

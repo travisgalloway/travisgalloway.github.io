@@ -1,12 +1,12 @@
 <script>
   const projects = [
     {
-      name: "Geog",
-      logo: "/images/geog.svg",
+      name: 'Geog',
+      logo: '/images/geog.svg',
       description:
-        "Maps and places APIs built on open data. Free to start, affordable to scale.",
-      link: "https://geog.dev/",
-      linkLabel: "Visit geog.dev",
+        'Maps and places APIs built on open data. Free to start, affordable to scale.',
+      link: 'https://geog.dev/',
+      linkLabel: 'Visit geog.dev',
     },
   ];
 </script>
@@ -14,7 +14,7 @@
 <section id="projects" class="projects">
   <div class="inner">
     <h2>Projects</h2>
-    {#each projects as project}
+    {#each projects as project (project.name)}
       <article class="project-feature">
         <div class="project-copy">
           <div class="project-header">
@@ -44,10 +44,18 @@
           <svg viewBox="0 0 360 200" fill="none" class="topo-svg">
             <rect width="360" height="200" rx="10" fill="var(--c-surface)" />
             <g stroke="var(--c-border)" stroke-width="1" opacity="0.65">
-              <path d="M-20 160 C 60 120, 120 180, 200 130 C 260 95, 310 135, 380 90" />
-              <path d="M-20 130 C 70 90, 135 145, 210 100 C 275 65, 320 100, 380 60" />
-              <path d="M-20 100 C 80 60, 145 110, 220 70 C 285 35, 330 65, 380 30" />
-              <path d="M-20 70 C 90 30, 155 75, 230 40 C 295 10, 340 35, 380 5" />
+              <path
+                d="M-20 160 C 60 120, 120 180, 200 130 C 260 95, 310 135, 380 90"
+              />
+              <path
+                d="M-20 130 C 70 90, 135 145, 210 100 C 275 65, 320 100, 380 60"
+              />
+              <path
+                d="M-20 100 C 80 60, 145 110, 220 70 C 285 35, 330 65, 380 30"
+              />
+              <path
+                d="M-20 70 C 90 30, 155 75, 230 40 C 295 10, 340 35, 380 5"
+              />
             </g>
             <g stroke="var(--c-accent)" stroke-width="1.25" opacity="0.4">
               <circle cx="210" cy="100" r="42" stroke-dasharray="4 4" />

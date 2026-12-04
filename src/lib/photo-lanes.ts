@@ -5,13 +5,13 @@ export interface TravelPhoto {
   thumb: string;
   full: string;
   orientation: string;
-  description?: string;
-  city?: string;
-  state?: string;
-  country?: string;
-  countryCode?: string;
-  lat?: number;
-  lng?: number;
+  description?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  countryCode?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 
 function mulberry32(seed: number) {
@@ -28,7 +28,10 @@ const shuffledPhotos: TravelPhoto[] = [...manifest.photos];
 const rng = mulberry32(42);
 for (let i = shuffledPhotos.length - 1; i > 0; i--) {
   const j = Math.floor(rng() * (i + 1));
-  [shuffledPhotos[i], shuffledPhotos[j]] = [shuffledPhotos[j], shuffledPhotos[i]];
+  [shuffledPhotos[i], shuffledPhotos[j]] = [
+    shuffledPhotos[j],
+    shuffledPhotos[i],
+  ];
 }
 
 export function getPhotoLane(laneIndex: number, totalLanes = 5): TravelPhoto[] {
@@ -36,6 +39,11 @@ export function getPhotoLane(laneIndex: number, totalLanes = 5): TravelPhoto[] {
 }
 
 export function photoLabel(photo: TravelPhoto): string {
-  const parts = [photo.description, photo.city, photo.state, photo.country].filter(Boolean);
+  const parts = [
+    photo.description,
+    photo.city,
+    photo.state,
+    photo.country,
+  ].filter(Boolean);
   return parts.length > 0 ? parts.join(', ') : 'Travel photo';
 }

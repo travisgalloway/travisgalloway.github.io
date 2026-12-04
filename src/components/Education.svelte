@@ -1,16 +1,16 @@
 <script>
   const schools = [
     {
-      name: "University of Minnesota",
-      logo: "/images/umn.svg",
-      degree: "MS Software Engineering",
-      location: "Minneapolis",
+      name: 'University of Minnesota',
+      logo: '/images/umn.svg',
+      degree: 'MS Software Engineering',
+      location: 'Minneapolis',
     },
     {
-      name: "University of Idaho",
-      logo: "/images/uidaho.png",
-      degree: "BA Political Science",
-      location: "Moscow",
+      name: 'University of Idaho',
+      logo: '/images/uidaho.png',
+      degree: 'BA Political Science',
+      location: 'Moscow',
     },
   ];
 </script>
@@ -19,7 +19,7 @@
   <div class="inner">
     <h2>Education</h2>
     <div class="school-grid">
-      {#each schools as school}
+      {#each schools as school (school.name)}
         <div class="school">
           <img
             src={school.logo}

@@ -1,0 +1,6 @@
+dist/
+.astro/
+node_modules/
+pnpm-lock.yaml
+public/data/
+src/data/photo-manifest.json

@@ -1,6 +1,6 @@
 <script>
-  import { getPhotoLane, photoLabel } from "../lib/photo-lanes";
-  import Lightbox from "./Lightbox.svelte";
+  import { getPhotoLane, photoLabel } from '../lib/photo-lanes';
+  import Lightbox from './Lightbox.svelte';
 
   let { laneIndex = 0, reverse = false, duration = 120 } = $props();
 
@@ -9,12 +9,8 @@
 </script>
 
 <div class="photo-ribbon" aria-label="Travel photography">
-  <div
-    class="track"
-    class:reverse
-    style="animation-duration: {duration}s"
-  >
-    {#each photos as photo}
+  <div class="track" class:reverse style="animation-duration: {duration}s">
+    {#each photos as photo (photo.id)}
       <button
         class="card {photo.orientation}"
         onclick={() => (lightboxPhoto = photo)}
@@ -23,7 +19,7 @@
         <img src={photo.thumb} alt="" loading="lazy" />
       </button>
     {/each}
-    {#each photos as photo}
+    {#each photos as photo (photo.id)}
       <button
         class="card {photo.orientation}"
         onclick={() => (lightboxPhoto = photo)}

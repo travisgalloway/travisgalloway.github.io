@@ -7,9 +7,13 @@ Guidance for coding agents working in this repository (`CLAUDE.md` symlinks here
 - **Dev server:** `pnpm dev` (`localhost:4321`)
 - **Build:** `pnpm build` (outputs static site to `dist/`)
 - **Preview:** `pnpm preview`
+- **Type & template check:** `pnpm check` (`astro check`)
+- **Lint:** `pnpm lint` (`eslint .`)
+- **Format / check:** `pnpm format` / `pnpm format:check` (`prettier`)
+- **Package scan:** `pnpm audit` (`pnpm audit --audit-level=moderate`)
 - **Photo manifest:** `pnpm photos` (`scripts/process-photos.mjs` — regenerates `src/data/photo-manifest.json` from `public/images/travels/`)
 
-`postinstall` copies `countries-110m.json` (`world-atlas`) and `states-10m.json` (`us-atlas`) from `node_modules` into `public/data/`. Run `pnpm install` after a fresh clone before `pnpm dev` or those globe layers will 404. No linter, formatter, or test framework is configured.
+`postinstall` copies `countries-110m.json` (`world-atlas`) and `states-10m.json` (`us-atlas`) from `node_modules` into `public/data/`. Run `pnpm install` after a fresh clone before `pnpm dev` or those globe layers will 404. No test framework is configured.
 
 ## Hard Boundaries
 
@@ -48,6 +52,7 @@ Section content (work history, education, projects, contact/nav links) lives as 
 ### Design System
 
 `src/styles/global.css` defines `:root` custom properties:
+
 - Colors: `--c-bg`, `--c-surface`, `--c-text`, `--c-text-muted`, `--c-accent`, `--c-border`, `--c-border-light`, pin colors (`--c-pin-work/-education/-travel/-photo/-lived/-visited`), `--c-country-visited`.
 - Fonts: `--font-body` (`Inter`), `--font-display` (`Space Grotesk`).
 - Spacing & widths: `--space-xs` (`0.5rem`) to `--space-xl` (`6rem`); `--max-w: 680px`, `--max-w-wide: 1200px`.

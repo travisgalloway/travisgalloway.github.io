@@ -1,12 +1,20 @@
 <script>
   import { onMount } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
   import { select } from 'd3-selection';
   import { drag } from 'd3-drag';
   import { interpolate } from 'd3-interpolate';
   import { timer } from 'd3-timer';
   import { geoCentroid, geoBounds, geoDistance } from 'd3-geo';
   import { GlobeRenderer } from '../lib/globe-renderer';
-  import { getAllPins, getPhotoPins, sectionRotations, stateHighlights, visitedCountryNames, nameToCode } from '../lib/globe-locations';
+  import {
+    getAllPins,
+    getPhotoPins,
+    sectionRotations,
+    stateHighlights,
+    visitedCountryNames,
+    nameToCode,
+  } from '../lib/globe-locations';
   import photoManifest from '../data/photo-manifest.json';
   import * as topojson from 'topojson-client';
   import Lightbox from './Lightbox.svelte';
@@ -51,7 +59,7 @@
   let cardY = $state(0);
 
   // Country features (stored for zoom-back)
-  let countryFeaturesMap = new Map();
+  let countryFeaturesMap = new SvelteMap();
   let zoomedCountryFeature = null;
 
   // Drag displacement tracking for click disambiguation
@@ -76,7 +84,10 @@
     const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     darkQuery.addEventListener('change', () => updateTheme());
     const observer = new MutationObserver(() => updateTheme());
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
 
     // Load image helper (resolves null on error for graceful fallback)
     function loadImage(src) {
@@ -97,7 +108,11 @@
     ]).then(([countryTopo, stateTopo, intlTopo, earthTexture]) => {
       // Country data
       const land = topojson.feature(countryTopo, countryTopo.objects.land);
-      const borders = topojson.mesh(countryTopo, countryTopo.objects.countries, (a, b) => a !== b);
+      const borders = topojson.mesh(
+        countryTopo,
+        countryTopo.objects.countries,
+        (a, b) => a !== b,
+      );
       renderer.setWorldData(land.geometry || land, borders);
 
       // State data — filter to highlighted states, merge into lived/visited groups
@@ -106,16 +121,20 @@
       // International provinces — filter to highlighted entries
       const intlObjKey = Object.keys(intlTopo.objects)[0];
       const intlGeoms = intlTopo.objects[intlObjKey].geometries;
-      const intlHighlighted = intlGeoms.filter(
-        (g) => stateHighlights.has(g.properties.name),
+      const intlHighlighted = intlGeoms.filter((g) =>
+        stateHighlights.has(g.properties.name),
       );
 
       // Combine US + international geometries
       const combinedLivedGeoms = [
-        ...allStateGeoms.filter((g) => stateHighlights.get(g.properties.name) === 'lived'),
+        ...allStateGeoms.filter(
+          (g) => stateHighlights.get(g.properties.name) === 'lived',
+        ),
       ];
       const combinedVisitedGeoms = [
-        ...allStateGeoms.filter((g) => stateHighlights.get(g.properties.name) === 'visited'),
+        ...allStateGeoms.filter(
+          (g) => stateHighlights.get(g.properties.name) === 'visited',
+        ),
       ];
 
       // Add international provinces to respective category arrays
@@ -132,12 +151,14 @@
       const usVisitedGeoms = allStateGeoms.filter(
         (g) => stateHighlights.get(g.properties.name) === 'visited',
       );
-      const usLivedMerged = usLivedGeoms.length > 0
-        ? topojson.merge(stateTopo, usLivedGeoms)
-        : null;
-      const usVisitedMerged = usVisitedGeoms.length > 0
-        ? topojson.merge(stateTopo, usVisitedGeoms)
-        : null;
+      const usLivedMerged =
+        usLivedGeoms.length > 0
+          ? topojson.merge(stateTopo, usLivedGeoms)
+          : null;
+      const usVisitedMerged =
+        usVisitedGeoms.length > 0
+          ? topojson.merge(stateTopo, usVisitedGeoms)
+          : null;
 
       // Merge international geometries using intl topology
       const intlLivedGeoms = intlHighlighted.filter(
@@ -146,22 +167,30 @@
       const intlVisitedGeoms = intlHighlighted.filter(
         (g) => stateHighlights.get(g.properties.name) === 'visited',
       );
-      const intlLivedMerged = intlLivedGeoms.length > 0
-        ? topojson.merge(intlTopo, intlLivedGeoms)
-        : null;
-      const intlVisitedMerged = intlVisitedGeoms.length > 0
-        ? topojson.merge(intlTopo, intlVisitedGeoms)
-        : null;
+      const intlLivedMerged =
+        intlLivedGeoms.length > 0
+          ? topojson.merge(intlTopo, intlLivedGeoms)
+          : null;
+      const intlVisitedMerged =
+        intlVisitedGeoms.length > 0
+          ? topojson.merge(intlTopo, intlVisitedGeoms)
+          : null;
 
       // Combine merged geometries from both topologies
       function combineMultiPolygons(a, b) {
         if (!a) return b;
         if (!b) return a;
-        return { type: 'MultiPolygon', coordinates: [...a.coordinates, ...b.coordinates] };
+        return {
+          type: 'MultiPolygon',
+          coordinates: [...a.coordinates, ...b.coordinates],
+        };
       }
 
       const livedMerged = combineMultiPolygons(usLivedMerged, intlLivedMerged);
-      const visitedMerged = combineMultiPolygons(usVisitedMerged, intlVisitedMerged);
+      const visitedMerged = combineMultiPolygons(
+        usVisitedMerged,
+        intlVisitedMerged,
+      );
 
       // Build individual features for hover hit-testing (US + international)
       const stateFeatures = [
@@ -183,13 +212,14 @@
 
       // Visited country data — extract from country topology
       const allCountryGeoms = countryTopo.objects.countries.geometries;
-      const visitedGeomsList = allCountryGeoms.filter(
-        (g) => visitedCountryNames.has(g.properties.name),
+      const visitedGeomsList = allCountryGeoms.filter((g) =>
+        visitedCountryNames.has(g.properties.name),
       );
 
-      const visitedMergedCountries = visitedGeomsList.length > 0
-        ? topojson.merge(countryTopo, visitedGeomsList)
-        : null;
+      const visitedMergedCountries =
+        visitedGeomsList.length > 0
+          ? topojson.merge(countryTopo, visitedGeomsList)
+          : null;
 
       const countryFeatures = visitedGeomsList.map((g) => {
         const feature = topojson.feature(countryTopo, g);
@@ -198,8 +228,10 @@
         // angularRadius = max distance from centroid to any bounds corner (in degrees)
         const d1 = geoDistance(centroid, bounds[0]) * (180 / Math.PI);
         const d2 = geoDistance(centroid, bounds[1]) * (180 / Math.PI);
-        const d3val = geoDistance(centroid, [bounds[0][0], bounds[1][1]]) * (180 / Math.PI);
-        const d4 = geoDistance(centroid, [bounds[1][0], bounds[0][1]]) * (180 / Math.PI);
+        const d3val =
+          geoDistance(centroid, [bounds[0][0], bounds[1][1]]) * (180 / Math.PI);
+        const d4 =
+          geoDistance(centroid, [bounds[1][0], bounds[0][1]]) * (180 / Math.PI);
         const angularRadius = Math.max(d1, d2, d3val, d4);
         return {
           feature,
@@ -212,27 +244,36 @@
       renderer.setCountryData(visitedMergedCountries, countryFeatures);
 
       // Compute unvisited geometry for gray overlay
-      const provinceCountries = new Set(['United States of America', 'Canada', 'Mexico']);
+      const provinceCountries = new Set([
+        'United States of America',
+        'Canada',
+        'Mexico',
+      ]);
       const unvisitedCountryGeoms = allCountryGeoms.filter(
-        (g) => !visitedCountryNames.has(g.properties.name) && !provinceCountries.has(g.properties.name),
+        (g) =>
+          !visitedCountryNames.has(g.properties.name) &&
+          !provinceCountries.has(g.properties.name),
       );
-      const unvisitedCountriesMerged = unvisitedCountryGeoms.length > 0
-        ? topojson.merge(countryTopo, unvisitedCountryGeoms)
-        : null;
+      const unvisitedCountriesMerged =
+        unvisitedCountryGeoms.length > 0
+          ? topojson.merge(countryTopo, unvisitedCountryGeoms)
+          : null;
 
       const unvisitedStateGeoms = allStateGeoms.filter(
         (g) => !stateHighlights.has(g.properties.name),
       );
-      const unvisitedStatesMerged = unvisitedStateGeoms.length > 0
-        ? topojson.merge(stateTopo, unvisitedStateGeoms)
-        : null;
+      const unvisitedStatesMerged =
+        unvisitedStateGeoms.length > 0
+          ? topojson.merge(stateTopo, unvisitedStateGeoms)
+          : null;
 
       const unvisitedIntlGeoms = intlGeoms.filter(
         (g) => !stateHighlights.has(g.properties.name),
       );
-      const unvisitedIntlMerged = unvisitedIntlGeoms.length > 0
-        ? topojson.merge(intlTopo, unvisitedIntlGeoms)
-        : null;
+      const unvisitedIntlMerged =
+        unvisitedIntlGeoms.length > 0
+          ? topojson.merge(intlTopo, unvisitedIntlGeoms)
+          : null;
 
       const unvisitedLand = combineMultiPolygons(
         combineMultiPolygons(unvisitedCountriesMerged, unvisitedStatesMerged),
@@ -318,7 +359,7 @@
               startIdle();
             }, 3000);
           }
-        })
+        }),
     );
 
     canvasEl.style.cursor = 'grab';
@@ -333,7 +374,10 @@
       const delta = e.deltaMode === 1 ? e.deltaY * 15 : e.deltaY;
       const factor = 1 - delta * 0.002;
       const base = renderer.getBaseScale();
-      const newScale = Math.max(base, Math.min(base * 10, renderer.getScale() * factor));
+      const newScale = Math.max(
+        base,
+        Math.min(base * 10, renderer.getScale() * factor),
+      );
       renderer.setScale(newScale);
       // Clear country-click zoom if zoomed out to base
       if (isZoomed && newScale <= base + 0.1) {
@@ -371,7 +415,10 @@
         if (pinchStartDist > 0) {
           const ratio = dist / pinchStartDist;
           const base = renderer.getBaseScale();
-          const newScale = Math.max(base, Math.min(base * 10, pinchStartScale * ratio));
+          const newScale = Math.max(
+            base,
+            Math.min(base * 10, pinchStartScale * ratio),
+          );
           renderer.setScale(newScale);
           if (isZoomed && newScale <= base + 0.1) {
             isZoomed = false;
@@ -394,7 +441,9 @@
       }
     }
 
-    canvasEl.addEventListener('touchstart', handleTouchStart, { passive: true });
+    canvasEl.addEventListener('touchstart', handleTouchStart, {
+      passive: true,
+    });
     canvasEl.addEventListener('touchmove', handleTouchMove, { passive: false });
     canvasEl.addEventListener('touchend', handleTouchEnd, { passive: true });
 
@@ -472,7 +521,9 @@
       renderer.resize(newSize);
       if (isZoomed && zoomedCountryFeature) {
         const pt = lastPinTarget;
-        const angRadius = pt ? pt.angularRadius : zoomedCountryFeature.angularRadius;
+        const angRadius = pt
+          ? pt.angularRadius
+          : zoomedCountryFeature.angularRadius;
         const zoomScale = renderer.computeZoomScale(angRadius);
         renderer.setScale(zoomScale);
       } else if (zoomRatio > 1.01) {
@@ -521,7 +572,8 @@
       for (let i = 0; i < projected.length; i++) {
         const pp = projected[i];
         if (!pp.visible) continue;
-        if (pp.pin.category !== 'travel' && pp.pin.category !== 'photo') continue;
+        if (pp.pin.category !== 'travel' && pp.pin.category !== 'photo')
+          continue;
         const dx = pp.x - mx;
         const dy = pp.y - my;
         const dist = Math.sqrt(dx * dx + dy * dy);
@@ -622,12 +674,16 @@
   let lastPinTarget = null;
   function computePinZoomTarget(code) {
     const countryPins = pins.filter(
-      (p) => (p.category === 'travel' || p.category === 'photo') && p.countryCode === code,
+      (p) =>
+        (p.category === 'travel' || p.category === 'photo') &&
+        p.countryCode === code,
     );
     if (countryPins.length === 0) return null;
 
-    const avgLng = countryPins.reduce((s, p) => s + p.lng, 0) / countryPins.length;
-    const avgLat = countryPins.reduce((s, p) => s + p.lat, 0) / countryPins.length;
+    const avgLng =
+      countryPins.reduce((s, p) => s + p.lng, 0) / countryPins.length;
+    const avgLat =
+      countryPins.reduce((s, p) => s + p.lat, 0) / countryPins.length;
 
     let maxDist = 0;
     for (const p of countryPins) {
@@ -660,7 +716,9 @@
     const pinTarget = computePinZoomTarget(code);
     lastPinTarget = pinTarget;
     const centroid = pinTarget ? pinTarget.centroid : country.centroid;
-    const angRadius = pinTarget ? pinTarget.angularRadius : country.angularRadius;
+    const angRadius = pinTarget
+      ? pinTarget.angularRadius
+      : country.angularRadius;
 
     const targetRotation = [-centroid[0], -centroid[1], 0];
     const targetScale = renderer.computeZoomScale(angRadius);
@@ -677,7 +735,10 @@
 
     renderer.setZoomState('zooming', 0, country.name, zoomedCountryCode);
 
-    const fromRotation = shortestRotation(renderer.getRotation(), targetRotation);
+    const fromRotation = shortestRotation(
+      renderer.getRotation(),
+      targetRotation,
+    );
     const fromScale = renderer.getScale();
     const interpR = interpolate(fromRotation, targetRotation);
     const duration = 800;
@@ -686,19 +747,27 @@
     animTimer = timer(() => {
       const t = Math.min(1, (performance.now() - start) / duration);
       // Cubic ease-in-out
-      const eased = t < 0.5
-        ? 4 * t * t * t
-        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
       renderer.setRotation(interpR(eased));
       renderer.setScale(fromScale + (targetScale - fromScale) * eased);
-      renderer.setZoomState('zooming', eased, zoomedCountryName, zoomedCountryCode);
+      renderer.setZoomState(
+        'zooming',
+        eased,
+        zoomedCountryName,
+        zoomedCountryCode,
+      );
       renderer.render();
 
       if (t >= 1) {
         animTimer.stop();
         animTimer = null;
-        renderer.setZoomState('zoomed', 1, zoomedCountryName, zoomedCountryCode);
+        renderer.setZoomState(
+          'zoomed',
+          1,
+          zoomedCountryName,
+          zoomedCountryCode,
+        );
         zoomAnimating = false;
         if (onComplete) onComplete();
       }
@@ -721,7 +790,8 @@
     clearDragResume();
     renderer.setActivePin(null);
 
-    const targetRotation = sectionRotations[activeSection] || sectionRotations.about;
+    const targetRotation =
+      sectionRotations[activeSection] || sectionRotations.about;
     const targetScale = renderer.getBaseScale();
 
     if (prefersReducedMotion) {
@@ -742,7 +812,10 @@
 
     renderer.setZoomState('zooming', 1, zoomedCountryName, zoomedCountryCode);
 
-    const fromRotation = shortestRotation(renderer.getRotation(), targetRotation);
+    const fromRotation = shortestRotation(
+      renderer.getRotation(),
+      targetRotation,
+    );
     const fromScale = renderer.getScale();
     const interpR = interpolate(fromRotation, targetRotation);
     const duration = 800;
@@ -750,13 +823,16 @@
 
     animTimer = timer(() => {
       const t = Math.min(1, (performance.now() - start) / duration);
-      const eased = t < 0.5
-        ? 4 * t * t * t
-        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
       renderer.setRotation(interpR(eased));
       renderer.setScale(fromScale + (targetScale - fromScale) * eased);
-      renderer.setZoomState('zooming', 1 - eased, zoomedCountryName, zoomedCountryCode);
+      renderer.setZoomState(
+        'zooming',
+        1 - eased,
+        zoomedCountryName,
+        zoomedCountryCode,
+      );
       renderer.render();
 
       if (t >= 1) {
@@ -786,7 +862,10 @@
     }
 
     stopAnim();
-    const fromRotation = shortestRotation(renderer.getRotation(), targetRotation);
+    const fromRotation = shortestRotation(
+      renderer.getRotation(),
+      targetRotation,
+    );
     const fromScale = renderer.getScale();
     const interpR = interpolate(fromRotation, targetRotation);
     const duration = 800;
@@ -988,7 +1067,6 @@
     }
     renderer.setTheme(dark);
     renderer.render();
-
   }
 
   function animateToSection(sectionId) {
@@ -1089,7 +1167,6 @@
     const tx = flipX ? 'calc(-100% - 12px)' : '12px';
     return `left:${x}px;top:${y}px;transform:translate(${tx},-100%)`;
   }
-
 </script>
 
 <div class="globe-wrapper">
@@ -1098,7 +1175,11 @@
   <!-- Back button (zoomed view) -->
   {#if isZoomed}
     <button class="globe-back-btn" onclick={() => zoomOut()}>
-      <svg width="14" height="14" viewBox="0 0 640 640" fill="currentColor"><path d="M162.3 314.3C159.2 317.4 159.2 322.5 162.3 325.6L378.3 541.6C381.4 544.7 386.5 544.7 389.6 541.6C392.7 538.5 392.7 533.4 389.6 530.3L179.3 320L389.7 109.7C392.8 106.6 392.8 101.5 389.7 98.4C386.6 95.3 381.5 95.3 378.4 98.4L162.4 314.4z"/></svg>
+      <svg width="14" height="14" viewBox="0 0 640 640" fill="currentColor">
+        <path
+          d="M162.3 314.3C159.2 317.4 159.2 322.5 162.3 325.6L378.3 541.6C381.4 544.7 386.5 544.7 389.6 541.6C392.7 538.5 392.7 533.4 389.6 530.3L179.3 320L389.7 109.7C392.8 106.6 392.8 101.5 389.7 98.4C386.6 95.3 381.5 95.3 378.4 98.4L162.4 314.4z"
+        />
+      </svg>
       Back
     </button>
   {/if}
@@ -1113,12 +1194,22 @@
     {@const pin = pins[expandedPinIndex]}
     <div class="globe-card" style="left:{cardX}px;top:{cardY}px">
       <button class="globe-card-close" onclick={() => dismissCard()}>
-        <svg width="12" height="12" viewBox="0 0 640 640" fill="currentColor"><path d="M509.7 141.7C512.8 138.6 512.8 133.5 509.7 130.4C506.6 127.3 501.5 127.3 498.4 130.4L320 308.7L141.7 130.3C138.6 127.2 133.5 127.2 130.4 130.3C127.3 133.4 127.3 138.5 130.4 141.6L308.7 320L130.3 498.3C127.2 501.4 127.2 506.5 130.3 509.6C133.4 512.7 138.5 512.7 141.6 509.6L320 331.3L498.3 509.7C501.4 512.8 506.5 512.8 509.6 509.7C512.7 506.6 512.7 501.5 509.6 498.4L331.3 320L509.7 141.7z"/></svg>
+        <svg width="12" height="12" viewBox="0 0 640 640" fill="currentColor">
+          <path
+            d="M509.7 141.7C512.8 138.6 512.8 133.5 509.7 130.4C506.6 127.3 501.5 127.3 498.4 130.4L320 308.7L141.7 130.3C138.6 127.2 133.5 127.2 130.4 130.3C127.3 133.4 127.3 138.5 130.4 141.6L308.7 320L130.3 498.3C127.2 501.4 127.2 506.5 130.3 509.6C133.4 512.7 138.5 512.7 141.6 509.6L320 331.3L498.3 509.7C501.4 512.8 506.5 512.8 509.6 509.7C512.7 506.6 512.7 501.5 509.6 498.4L331.3 320L509.7 141.7z"
+          />
+        </svg>
       </button>
       {#if pin.category === 'photo'}
-        <img src={pin.thumbUrl} alt={[pin.city, pin.state, pin.country].filter(Boolean).join(', ')} class="globe-card-thumb" />
+        <img
+          src={pin.thumbUrl}
+          alt={[pin.city, pin.state, pin.country].filter(Boolean).join(', ')}
+          class="globe-card-thumb"
+        />
         <span class="tooltip-category tooltip-category--photo">Photo</span>
-        <strong>{[pin.city, pin.state, pin.country].filter(Boolean).join(', ')}</strong>
+        <strong>
+          {[pin.city, pin.state, pin.country].filter(Boolean).join(', ')}
+        </strong>
       {:else}
         <span class="tooltip-category tooltip-category--travel">Travel</span>
         <strong>{pin.location}</strong>
@@ -1134,11 +1225,15 @@
         <span class="tooltip-category tooltip-category--home">Home</span>
         <strong>{pin.location}</strong>
       {:else if pin.category === 'studyAbroad'}
-        <span class="tooltip-category tooltip-category--studyAbroad">Studied Abroad</span>
+        <span class="tooltip-category tooltip-category--studyAbroad">
+          Studied Abroad
+        </span>
         <strong>{pin.location}</strong>
       {:else if pin.category === 'photo'}
         <span class="tooltip-category tooltip-category--photo">Photo</span>
-        <strong>{[pin.city, pin.state, pin.country].filter(Boolean).join(', ')}</strong>
+        <strong>
+          {[pin.city, pin.state, pin.country].filter(Boolean).join(', ')}
+        </strong>
       {:else if pin.category === 'travel'}
         <span class="tooltip-category tooltip-category--travel">Travel</span>
         <strong>{pin.country}</strong>
@@ -1332,5 +1427,4 @@
     border-radius: 6px;
     margin-bottom: 4px;
   }
-
 </style>

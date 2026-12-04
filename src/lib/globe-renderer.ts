@@ -1,4 +1,10 @@
-import { geoOrthographic, geoPath, geoGraticule10, geoDistance, geoContains } from 'd3-geo';
+import {
+  geoOrthographic,
+  geoPath,
+  geoGraticule10,
+  geoDistance,
+  geoContains,
+} from 'd3-geo';
 import type { Pin } from './globe-locations';
 import type { StateCategory } from './globe-locations';
 import { GlobeTextureRenderer } from './globe-texture-renderer';
@@ -44,8 +50,10 @@ export interface CountryFeature {
 export type ZoomState = 'default' | 'zooming' | 'zoomed';
 
 // FA location-dot duotone-thin SVG path data for canvas pin rendering
-const LOCATION_DOT_FILL_D = 'M144 252.6C144 157.5 222.5 80 320 80C417.5 80 496 157.5 496 252.6C496 307.6 468 369.9 432.1 426.8C396.5 483.1 354.6 531.7 329.9 558.6C324.4 564.6 315.6 564.6 310.2 558.6C285.4 531.7 243.5 483.1 207.9 426.8C172 370 144 307.6 144 252.6zM240 256C240 300.2 275.8 336 320 336C364.2 336 400 300.2 400 256C400 211.8 364.2 176 320 176C275.8 176 240 211.8 240 256z';
-const LOCATION_DOT_OUTLINE_D = 'M144 252.6C144 157.5 222.5 80 320 80C417.5 80 496 157.5 496 252.6C496 307.6 468 369.9 432.1 426.8C396.5 483.1 354.6 531.7 329.9 558.6C324.4 564.6 315.6 564.6 310.2 558.6C285.4 531.7 243.5 483.1 207.9 426.8C172 370 144 307.6 144 252.6zM320 64C214 64 128 148.4 128 252.6C128 371.9 248.2 514.9 298.4 569.4C310.2 582.2 329.8 582.2 341.6 569.4C391.8 514.9 512 371.9 512 252.6C512 148.4 426 64 320 64zM320 336C364.2 336 400 300.2 400 256C400 211.8 364.2 176 320 176C275.8 176 240 211.8 240 256C240 300.2 275.8 336 320 336zM256 256C256 220.7 284.7 192 320 192C355.3 192 384 220.7 384 256C384 291.3 355.3 320 320 320C284.7 320 256 291.3 256 256z';
+const LOCATION_DOT_FILL_D =
+  'M144 252.6C144 157.5 222.5 80 320 80C417.5 80 496 157.5 496 252.6C496 307.6 468 369.9 432.1 426.8C396.5 483.1 354.6 531.7 329.9 558.6C324.4 564.6 315.6 564.6 310.2 558.6C285.4 531.7 243.5 483.1 207.9 426.8C172 370 144 307.6 144 252.6zM240 256C240 300.2 275.8 336 320 336C364.2 336 400 300.2 400 256C400 211.8 364.2 176 320 176C275.8 176 240 211.8 240 256z';
+const LOCATION_DOT_OUTLINE_D =
+  'M144 252.6C144 157.5 222.5 80 320 80C417.5 80 496 157.5 496 252.6C496 307.6 468 369.9 432.1 426.8C396.5 483.1 354.6 531.7 329.9 558.6C324.4 564.6 315.6 564.6 310.2 558.6C285.4 531.7 243.5 483.1 207.9 426.8C172 370 144 307.6 144 252.6zM320 64C214 64 128 148.4 128 252.6C128 371.9 248.2 514.9 298.4 569.4C310.2 582.2 329.8 582.2 341.6 569.4C391.8 514.9 512 371.9 512 252.6C512 148.4 426 64 320 64zM320 336C364.2 336 400 300.2 400 256C400 211.8 364.2 176 320 176C275.8 176 240 211.8 240 256C240 300.2 275.8 336 320 336zM256 256C256 220.7 284.7 192 320 192C355.3 192 384 220.7 384 256C384 291.3 355.3 320 320 320C284.7 320 256 291.3 256 256z';
 
 // Lazy-initialized Path2D (not available during SSR)
 let locationDotPaths: { fill: Path2D; outline: Path2D } | null = null;
@@ -140,9 +148,7 @@ export class GlobeRenderer {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d')!;
     this.dpr = window.devicePixelRatio || 1;
-    this.projection = geoOrthographic()
-      .precision(0.5)
-      .clipAngle(90);
+    this.projection = geoOrthographic().precision(0.5).clipAngle(90);
     this.path = geoPath(this.projection, this.ctx);
     this.resize(this.size);
   }
@@ -204,7 +210,10 @@ export class GlobeRenderer {
   }
 
   // Country data methods
-  setCountryData(merged: GeoJSON.MultiPolygon | null, features: CountryFeature[]) {
+  setCountryData(
+    merged: GeoJSON.MultiPolygon | null,
+    features: CountryFeature[],
+  ) {
     this.visitedCountriesMerged = merged;
     this.countryFeatures = features;
     // Populate centroid map for zoom-aware pin placement
@@ -274,9 +283,7 @@ export class GlobeRenderer {
     this.canvas.style.height = `${size}px`;
     this.baseScale = size / 2.15;
     this.currentScale = this.baseScale;
-    this.projection
-      .scale(this.baseScale)
-      .translate([size / 2, size / 2]);
+    this.projection.scale(this.baseScale).translate([size / 2, size / 2]);
     this.textureRenderer?.resize(size, this.dpr);
     // Recreate raster offscreen canvas at new quarter-resolution
     if (this.earthTextureData) {
@@ -306,7 +313,12 @@ export class GlobeRenderer {
     tmpCanvas.height = img.naturalHeight;
     const tmpCtx = tmpCanvas.getContext('2d')!;
     tmpCtx.drawImage(img, 0, 0);
-    this.earthTextureData = tmpCtx.getImageData(0, 0, img.naturalWidth, img.naturalHeight);
+    this.earthTextureData = tmpCtx.getImageData(
+      0,
+      0,
+      img.naturalWidth,
+      img.naturalHeight,
+    );
     this.earthTextureWidth = img.naturalWidth;
     this.earthTextureHeight = img.naturalHeight;
     // Create quarter-resolution offscreen canvas
@@ -370,7 +382,12 @@ export class GlobeRenderer {
 
   // --- Zoom-aware pin methods ---
 
-  setZoomState(state: ZoomState, progress: number, countryName: string, countryCode = '') {
+  setZoomState(
+    state: ZoomState,
+    progress: number,
+    countryName: string,
+    countryCode = '',
+  ) {
     this.zoomState = state;
     this.zoomProgress = progress;
     this.zoomedCountryName = countryName;
@@ -381,7 +398,7 @@ export class GlobeRenderer {
     // Photo pins and non-travel pins always use actual coords
     if (pin.category !== 'travel') return [pin.lng, pin.lat];
 
-    const centroid = this.countryCentroidMap.get((pin as any).country);
+    const centroid = this.countryCentroidMap.get(pin.country);
     if (!centroid) return [pin.lng, pin.lat];
 
     if (this.zoomState === 'default') {
@@ -400,11 +417,11 @@ export class GlobeRenderer {
 
   private pinBelongsToZoomedCountry(pin: Pin): boolean {
     if (pin.category === 'travel' || pin.category === 'photo') {
-      const code = (pin as any).countryCode;
+      const code = pin.countryCode;
       if (code && this.zoomedCountryCode) {
         return code === this.zoomedCountryCode;
       }
-      return (pin as any).country === this.zoomedCountryName;
+      return pin.country === this.zoomedCountryName;
     }
     return false;
   }
@@ -436,27 +453,39 @@ export class GlobeRenderer {
 
   private getPinColor(pin: Pin): string {
     switch (pin.category) {
-      case 'home': return this.theme.pinWork;
-      case 'studyAbroad': return this.theme.pinTravel;
-      case 'travel': return this.theme.pinTravel;
-      case 'photo': return this.theme.pinPhoto;
+      case 'home':
+        return this.theme.pinWork;
+      case 'studyAbroad':
+        return this.theme.pinTravel;
+      case 'travel':
+        return this.theme.pinTravel;
+      case 'photo':
+        return this.theme.pinPhoto;
     }
   }
 
   private getPinSize(pin: Pin, highlighted: boolean): PinSize {
     if (highlighted) {
       switch (pin.category) {
-        case 'home': return { radius: 7 };
-        case 'studyAbroad': return { radius: 4 };
-        case 'travel': return { radius: 4 };
-        case 'photo': return { radius: 4.5 };
+        case 'home':
+          return { radius: 7 };
+        case 'studyAbroad':
+          return { radius: 4 };
+        case 'travel':
+          return { radius: 4 };
+        case 'photo':
+          return { radius: 4.5 };
       }
     }
     switch (pin.category) {
-      case 'home': return { radius: 5 };
-      case 'studyAbroad': return { radius: 3 };
-      case 'travel': return { radius: 3 };
-      case 'photo': return { radius: 3.5 };
+      case 'home':
+        return { radius: 5 };
+      case 'studyAbroad':
+        return { radius: 3 };
+      case 'travel':
+        return { radius: 3 };
+      case 'photo':
+        return { radius: 3.5 };
     }
   }
 
@@ -503,7 +532,7 @@ export class GlobeRenderer {
 
     // Ocean (sphere fill)
     ctx.beginPath();
-    this.path({ type: 'Sphere' } as any);
+    this.path({ type: 'Sphere' });
     ctx.fillStyle = theme.ocean;
     ctx.fill();
 
@@ -522,7 +551,13 @@ export class GlobeRenderer {
 
     if (this.textureRenderer?.isReady() && this.land) {
       // WebGL path: full-res GPU projection with dark mode in shader
-      this.textureRenderer.render(rot as [number, number, number], this.currentScale, translate, this.isDark, this.dpr);
+      this.textureRenderer.render(
+        rot as [number, number, number],
+        this.currentScale,
+        translate,
+        this.isDark,
+        this.dpr,
+      );
       ctx.save();
       ctx.beginPath();
       this.path(this.land);
@@ -560,7 +595,9 @@ export class GlobeRenderer {
       ctx.save();
       ctx.beginPath();
       this.path(this.unvisitedLand);
-      ctx.fillStyle = this.isDark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(128, 128, 128, 0.4)';
+      ctx.fillStyle = this.isDark
+        ? 'rgba(0, 0, 0, 0.35)'
+        : 'rgba(128, 128, 128, 0.4)';
       ctx.fill();
       ctx.restore();
     }
@@ -583,14 +620,16 @@ export class GlobeRenderer {
     if (this.highlightedState) {
       ctx.beginPath();
       this.path(this.highlightedState.feature);
-      ctx.fillStyle = this.highlightedState.category === 'lived'
-        ? theme.pinLived
-        : theme.pinVisited;
+      ctx.fillStyle =
+        this.highlightedState.category === 'lived'
+          ? theme.pinLived
+          : theme.pinVisited;
       ctx.globalAlpha = 0.65;
       ctx.fill();
-      ctx.strokeStyle = this.highlightedState.category === 'lived'
-        ? theme.pinLived
-        : theme.pinVisited;
+      ctx.strokeStyle =
+        this.highlightedState.category === 'lived'
+          ? theme.pinLived
+          : theme.pinVisited;
       ctx.lineWidth = 1;
       ctx.globalAlpha = 0.8;
       ctx.stroke();
@@ -609,12 +648,19 @@ export class GlobeRenderer {
     // Atmospheric limb gradient (edge darkening for 3D effect)
     ctx.save();
     ctx.beginPath();
-    this.path({ type: 'Sphere' } as any);
+    this.path({ type: 'Sphere' });
     ctx.clip();
     const cx = size / 2;
     const cy = size / 2;
     const sphereR = this.currentScale;
-    const gradient = ctx.createRadialGradient(cx, cy, sphereR * 0.6, cx, cy, sphereR);
+    const gradient = ctx.createRadialGradient(
+      cx,
+      cy,
+      sphereR * 0.6,
+      cx,
+      cy,
+      sphereR,
+    );
     gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
     gradient.addColorStop(1, 'rgba(0, 0, 0, 0.18)');
     ctx.fillStyle = gradient;
