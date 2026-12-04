@@ -46,9 +46,13 @@ const {
     <title>{title}</title>
     <script is:inline>
       (function () {
-        const t = localStorage.getItem('theme');
-        if (t === 'dark' || t === 'light')
-          document.documentElement.setAttribute('data-theme', t);
+        try {
+          const t = localStorage.getItem('theme');
+          if (t === 'dark' || t === 'light')
+            document.documentElement.setAttribute('data-theme', t);
+        } catch {
+          // Ignore storage access errors in restricted contexts
+        }
       })();
     </script>
     <link rel="canonical" href="https://travisgalloway.com" />

@@ -111,8 +111,6 @@ export class GlobeRenderer {
   private activePin: Pin | null = null;
 
   // State highlight data
-  private livedStates: GeoJSON.MultiPolygon | null = null;
-  private visitedStates: GeoJSON.MultiPolygon | null = null;
   private stateFeatures: StateFeature[] = [];
   private highlightedState: StateFeature | null = null;
 
@@ -120,7 +118,6 @@ export class GlobeRenderer {
   private unvisitedLand: GeoJSON.MultiPolygon | null = null;
 
   // Country highlight data
-  private visitedCountriesMerged: GeoJSON.MultiPolygon | null = null;
   private countryFeatures: CountryFeature[] = [];
   private highlightedCountry: CountryFeature | null = null;
 
@@ -184,12 +181,10 @@ export class GlobeRenderer {
   }
 
   setStateData(
-    lived: GeoJSON.MultiPolygon | null,
-    visited: GeoJSON.MultiPolygon | null,
+    _lived: GeoJSON.MultiPolygon | null,
+    _visited: GeoJSON.MultiPolygon | null,
     features: StateFeature[],
   ) {
-    this.livedStates = lived;
-    this.visitedStates = visited;
     this.stateFeatures = features;
   }
 
@@ -211,10 +206,9 @@ export class GlobeRenderer {
 
   // Country data methods
   setCountryData(
-    merged: GeoJSON.MultiPolygon | null,
+    _merged: GeoJSON.MultiPolygon | null,
     features: CountryFeature[],
   ) {
-    this.visitedCountriesMerged = merged;
     this.countryFeatures = features;
     // Populate centroid map for zoom-aware pin placement
     this.countryCentroidMap.clear();

@@ -135,8 +135,16 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .photo-ribbon {
+      overflow-x: auto;
+    }
+
     .track {
       animation-play-state: paused;
+    }
+
+    .card[aria-hidden='true'] {
+      display: none;
     }
   }
 </style>

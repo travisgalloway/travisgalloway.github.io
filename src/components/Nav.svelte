@@ -19,7 +19,11 @@
     } else {
       document.documentElement.setAttribute('data-theme', t);
     }
-    localStorage.setItem('theme', t);
+    try {
+      localStorage.setItem('theme', t);
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
   }
 
   function cycleTheme() {
@@ -37,10 +41,14 @@
   }
 
   $effect(() => {
-    const stored = localStorage.getItem('theme');
-    if (stored && themes.includes(stored)) {
-      theme = stored;
-      applyTheme(stored);
+    try {
+      const stored = localStorage.getItem('theme');
+      if (stored && themes.includes(stored)) {
+        theme = stored;
+        applyTheme(stored);
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts
     }
 
     const onScroll = () => {

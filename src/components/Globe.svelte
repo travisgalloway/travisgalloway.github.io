@@ -82,12 +82,23 @@
     // Theme detection
     updateTheme();
     const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    darkQuery.addEventListener('change', () => updateTheme());
+    const handleThemeChange = () => updateTheme();
+    darkQuery.addEventListener('change', handleThemeChange);
     const observer = new MutationObserver(() => updateTheme());
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
+
+    const controller = new AbortController();
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch ${url}: ${res.status}`);
+      }
+      return res.json();
+    }
 
     // Load image helper (resolves null on error for graceful fallback)
     function loadImage(src) {
@@ -101,201 +112,213 @@
 
     // Fetch world data + state data + international provinces + earth texture in parallel
     Promise.all([
-      fetch('/data/countries-110m.json').then((r) => r.json()),
-      fetch('/data/states-10m.json').then((r) => r.json()),
-      fetch('/data/intl-provinces.json').then((r) => r.json()),
+      fetchJson('/data/countries-110m.json'),
+      fetchJson('/data/states-10m.json'),
+      fetchJson('/data/intl-provinces.json'),
       loadImage('/data/earth-texture.jpg'),
-    ]).then(([countryTopo, stateTopo, intlTopo, earthTexture]) => {
-      // Country data
-      const land = topojson.feature(countryTopo, countryTopo.objects.land);
-      const borders = topojson.mesh(
-        countryTopo,
-        countryTopo.objects.countries,
-        (a, b) => a !== b,
-      );
-      renderer.setWorldData(land.geometry || land, borders);
+    ])
+      .then(([countryTopo, stateTopo, intlTopo, earthTexture]) => {
+        if (controller.signal.aborted) return;
+        // Country data
+        const land = topojson.feature(countryTopo, countryTopo.objects.land);
+        const borders = topojson.mesh(
+          countryTopo,
+          countryTopo.objects.countries,
+          (a, b) => a !== b,
+        );
+        renderer.setWorldData(land.geometry || land, borders);
 
-      // State data — filter to highlighted states, merge into lived/visited groups
-      const allStateGeoms = stateTopo.objects.states.geometries;
+        // State data — filter to highlighted states, merge into lived/visited groups
+        const allStateGeoms = stateTopo.objects.states.geometries;
 
-      // International provinces — filter to highlighted entries
-      const intlObjKey = Object.keys(intlTopo.objects)[0];
-      const intlGeoms = intlTopo.objects[intlObjKey].geometries;
-      const intlHighlighted = intlGeoms.filter((g) =>
-        stateHighlights.has(g.properties.name),
-      );
+        // International provinces — filter to highlighted entries
+        const intlObjKey = Object.keys(intlTopo.objects)[0];
+        const intlGeoms = intlTopo.objects[intlObjKey].geometries;
+        const intlHighlighted = intlGeoms.filter((g) =>
+          stateHighlights.has(g.properties.name),
+        );
 
-      // Combine US + international geometries
-      const combinedLivedGeoms = [
-        ...allStateGeoms.filter(
+        // Combine US + international geometries
+        const combinedLivedGeoms = [
+          ...allStateGeoms.filter(
+            (g) => stateHighlights.get(g.properties.name) === 'lived',
+          ),
+        ];
+        const combinedVisitedGeoms = [
+          ...allStateGeoms.filter(
+            (g) => stateHighlights.get(g.properties.name) === 'visited',
+          ),
+        ];
+
+        // Add international provinces to respective category arrays
+        for (const g of intlHighlighted) {
+          const cat = stateHighlights.get(g.properties.name);
+          if (cat === 'lived') combinedLivedGeoms.push(g);
+          else if (cat === 'visited') combinedVisitedGeoms.push(g);
+        }
+
+        // Merge US geometries using US topology
+        const usLivedGeoms = allStateGeoms.filter(
           (g) => stateHighlights.get(g.properties.name) === 'lived',
-        ),
-      ];
-      const combinedVisitedGeoms = [
-        ...allStateGeoms.filter(
+        );
+        const usVisitedGeoms = allStateGeoms.filter(
           (g) => stateHighlights.get(g.properties.name) === 'visited',
-        ),
-      ];
+        );
+        const usLivedMerged =
+          usLivedGeoms.length > 0
+            ? topojson.merge(stateTopo, usLivedGeoms)
+            : null;
+        const usVisitedMerged =
+          usVisitedGeoms.length > 0
+            ? topojson.merge(stateTopo, usVisitedGeoms)
+            : null;
 
-      // Add international provinces to respective category arrays
-      for (const g of intlHighlighted) {
-        const cat = stateHighlights.get(g.properties.name);
-        if (cat === 'lived') combinedLivedGeoms.push(g);
-        else if (cat === 'visited') combinedVisitedGeoms.push(g);
-      }
+        // Merge international geometries using intl topology
+        const intlLivedGeoms = intlHighlighted.filter(
+          (g) => stateHighlights.get(g.properties.name) === 'lived',
+        );
+        const intlVisitedGeoms = intlHighlighted.filter(
+          (g) => stateHighlights.get(g.properties.name) === 'visited',
+        );
+        const intlLivedMerged =
+          intlLivedGeoms.length > 0
+            ? topojson.merge(intlTopo, intlLivedGeoms)
+            : null;
+        const intlVisitedMerged =
+          intlVisitedGeoms.length > 0
+            ? topojson.merge(intlTopo, intlVisitedGeoms)
+            : null;
 
-      // Merge US geometries using US topology
-      const usLivedGeoms = allStateGeoms.filter(
-        (g) => stateHighlights.get(g.properties.name) === 'lived',
-      );
-      const usVisitedGeoms = allStateGeoms.filter(
-        (g) => stateHighlights.get(g.properties.name) === 'visited',
-      );
-      const usLivedMerged =
-        usLivedGeoms.length > 0
-          ? topojson.merge(stateTopo, usLivedGeoms)
-          : null;
-      const usVisitedMerged =
-        usVisitedGeoms.length > 0
-          ? topojson.merge(stateTopo, usVisitedGeoms)
-          : null;
+        // Combine merged geometries from both topologies
+        function combineMultiPolygons(a, b) {
+          if (!a) return b;
+          if (!b) return a;
+          return {
+            type: 'MultiPolygon',
+            coordinates: [...a.coordinates, ...b.coordinates],
+          };
+        }
 
-      // Merge international geometries using intl topology
-      const intlLivedGeoms = intlHighlighted.filter(
-        (g) => stateHighlights.get(g.properties.name) === 'lived',
-      );
-      const intlVisitedGeoms = intlHighlighted.filter(
-        (g) => stateHighlights.get(g.properties.name) === 'visited',
-      );
-      const intlLivedMerged =
-        intlLivedGeoms.length > 0
-          ? topojson.merge(intlTopo, intlLivedGeoms)
-          : null;
-      const intlVisitedMerged =
-        intlVisitedGeoms.length > 0
-          ? topojson.merge(intlTopo, intlVisitedGeoms)
-          : null;
+        const livedMerged = combineMultiPolygons(
+          usLivedMerged,
+          intlLivedMerged,
+        );
+        const visitedMerged = combineMultiPolygons(
+          usVisitedMerged,
+          intlVisitedMerged,
+        );
 
-      // Combine merged geometries from both topologies
-      function combineMultiPolygons(a, b) {
-        if (!a) return b;
-        if (!b) return a;
-        return {
-          type: 'MultiPolygon',
-          coordinates: [...a.coordinates, ...b.coordinates],
-        };
-      }
-
-      const livedMerged = combineMultiPolygons(usLivedMerged, intlLivedMerged);
-      const visitedMerged = combineMultiPolygons(
-        usVisitedMerged,
-        intlVisitedMerged,
-      );
-
-      // Build individual features for hover hit-testing (US + international)
-      const stateFeatures = [
-        ...allStateGeoms
-          .filter((g) => stateHighlights.has(g.properties.name))
-          .map((g) => ({
-            feature: topojson.feature(stateTopo, g),
+        // Build individual features for hover hit-testing (US + international)
+        const stateFeatures = [
+          ...allStateGeoms
+            .filter((g) => stateHighlights.has(g.properties.name))
+            .map((g) => ({
+              feature: topojson.feature(stateTopo, g),
+              category: stateHighlights.get(g.properties.name),
+              name: g.properties.name,
+            })),
+          ...intlHighlighted.map((g) => ({
+            feature: topojson.feature(intlTopo, g),
             category: stateHighlights.get(g.properties.name),
             name: g.properties.name,
           })),
-        ...intlHighlighted.map((g) => ({
-          feature: topojson.feature(intlTopo, g),
-          category: stateHighlights.get(g.properties.name),
-          name: g.properties.name,
-        })),
-      ];
+        ];
 
-      renderer.setStateData(livedMerged, visitedMerged, stateFeatures);
+        renderer.setStateData(livedMerged, visitedMerged, stateFeatures);
 
-      // Visited country data — extract from country topology
-      const allCountryGeoms = countryTopo.objects.countries.geometries;
-      const visitedGeomsList = allCountryGeoms.filter((g) =>
-        visitedCountryNames.has(g.properties.name),
-      );
+        // Visited country data — extract from country topology
+        const allCountryGeoms = countryTopo.objects.countries.geometries;
+        const visitedGeomsList = allCountryGeoms.filter((g) =>
+          visitedCountryNames.has(g.properties.name),
+        );
 
-      const visitedMergedCountries =
-        visitedGeomsList.length > 0
-          ? topojson.merge(countryTopo, visitedGeomsList)
-          : null;
+        const visitedMergedCountries =
+          visitedGeomsList.length > 0
+            ? topojson.merge(countryTopo, visitedGeomsList)
+            : null;
 
-      const countryFeatures = visitedGeomsList.map((g) => {
-        const feature = topojson.feature(countryTopo, g);
-        const centroid = geoCentroid(feature);
-        const bounds = geoBounds(feature);
-        // angularRadius = max distance from centroid to any bounds corner (in degrees)
-        const d1 = geoDistance(centroid, bounds[0]) * (180 / Math.PI);
-        const d2 = geoDistance(centroid, bounds[1]) * (180 / Math.PI);
-        const d3val =
-          geoDistance(centroid, [bounds[0][0], bounds[1][1]]) * (180 / Math.PI);
-        const d4 =
-          geoDistance(centroid, [bounds[1][0], bounds[0][1]]) * (180 / Math.PI);
-        const angularRadius = Math.max(d1, d2, d3val, d4);
-        return {
-          feature,
-          name: g.properties.name,
-          centroid,
-          angularRadius,
-        };
+        const countryFeatures = visitedGeomsList.map((g) => {
+          const feature = topojson.feature(countryTopo, g);
+          const centroid = geoCentroid(feature);
+          const bounds = geoBounds(feature);
+          // angularRadius = max distance from centroid to any bounds corner (in degrees)
+          const d1 = geoDistance(centroid, bounds[0]) * (180 / Math.PI);
+          const d2 = geoDistance(centroid, bounds[1]) * (180 / Math.PI);
+          const d3val =
+            geoDistance(centroid, [bounds[0][0], bounds[1][1]]) *
+            (180 / Math.PI);
+          const d4 =
+            geoDistance(centroid, [bounds[1][0], bounds[0][1]]) *
+            (180 / Math.PI);
+          const angularRadius = Math.max(d1, d2, d3val, d4);
+          return {
+            feature,
+            name: g.properties.name,
+            centroid,
+            angularRadius,
+          };
+        });
+
+        renderer.setCountryData(visitedMergedCountries, countryFeatures);
+
+        // Compute unvisited geometry for gray overlay
+        const provinceCountries = new Set([
+          'United States of America',
+          'Canada',
+          'Mexico',
+        ]);
+        const unvisitedCountryGeoms = allCountryGeoms.filter(
+          (g) =>
+            !visitedCountryNames.has(g.properties.name) &&
+            !provinceCountries.has(g.properties.name),
+        );
+        const unvisitedCountriesMerged =
+          unvisitedCountryGeoms.length > 0
+            ? topojson.merge(countryTopo, unvisitedCountryGeoms)
+            : null;
+
+        const unvisitedStateGeoms = allStateGeoms.filter(
+          (g) => !stateHighlights.has(g.properties.name),
+        );
+        const unvisitedStatesMerged =
+          unvisitedStateGeoms.length > 0
+            ? topojson.merge(stateTopo, unvisitedStateGeoms)
+            : null;
+
+        const unvisitedIntlGeoms = intlGeoms.filter(
+          (g) => !stateHighlights.has(g.properties.name),
+        );
+        const unvisitedIntlMerged =
+          unvisitedIntlGeoms.length > 0
+            ? topojson.merge(intlTopo, unvisitedIntlGeoms)
+            : null;
+
+        const unvisitedLand = combineMultiPolygons(
+          combineMultiPolygons(unvisitedCountriesMerged, unvisitedStatesMerged),
+          unvisitedIntlMerged,
+        );
+        renderer.setUnvisitedData(unvisitedLand);
+
+        // Store for later lookup — key by country code
+        for (const cf of countryFeatures) {
+          const code = nameToCode.get(cf.name);
+          if (code) countryFeaturesMap.set(code, cf);
+        }
+
+        // Set earth texture if loaded
+        if (earthTexture) {
+          renderer.setEarthTexture(earthTexture);
+        }
+
+        renderer.setZoomState('default', 0, '', '');
+        renderer.render();
+        startIdle();
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          console.error('Failed to load globe data:', err);
+        }
       });
-
-      renderer.setCountryData(visitedMergedCountries, countryFeatures);
-
-      // Compute unvisited geometry for gray overlay
-      const provinceCountries = new Set([
-        'United States of America',
-        'Canada',
-        'Mexico',
-      ]);
-      const unvisitedCountryGeoms = allCountryGeoms.filter(
-        (g) =>
-          !visitedCountryNames.has(g.properties.name) &&
-          !provinceCountries.has(g.properties.name),
-      );
-      const unvisitedCountriesMerged =
-        unvisitedCountryGeoms.length > 0
-          ? topojson.merge(countryTopo, unvisitedCountryGeoms)
-          : null;
-
-      const unvisitedStateGeoms = allStateGeoms.filter(
-        (g) => !stateHighlights.has(g.properties.name),
-      );
-      const unvisitedStatesMerged =
-        unvisitedStateGeoms.length > 0
-          ? topojson.merge(stateTopo, unvisitedStateGeoms)
-          : null;
-
-      const unvisitedIntlGeoms = intlGeoms.filter(
-        (g) => !stateHighlights.has(g.properties.name),
-      );
-      const unvisitedIntlMerged =
-        unvisitedIntlGeoms.length > 0
-          ? topojson.merge(intlTopo, unvisitedIntlGeoms)
-          : null;
-
-      const unvisitedLand = combineMultiPolygons(
-        combineMultiPolygons(unvisitedCountriesMerged, unvisitedStatesMerged),
-        unvisitedIntlMerged,
-      );
-      renderer.setUnvisitedData(unvisitedLand);
-
-      // Store for later lookup — key by country code
-      for (const cf of countryFeatures) {
-        const code = nameToCode.get(cf.name);
-        if (code) countryFeaturesMap.set(code, cf);
-      }
-
-      // Set earth texture if loaded
-      if (earthTexture) {
-        renderer.setEarthTexture(earthTexture);
-      }
-
-      renderer.setZoomState('default', 0, '', '');
-      renderer.render();
-      startIdle();
-    });
 
     // Drag interaction
     const sel = select(canvasEl);
@@ -536,6 +559,7 @@
     handleResize();
 
     return () => {
+      controller.abort();
       renderer?.dispose();
       stopIdle();
       stopAnim();
@@ -548,7 +572,7 @@
       canvasEl.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('keydown', handleKeydown);
       observer.disconnect();
-      darkQuery.removeEventListener('change', updateTheme);
+      darkQuery.removeEventListener('change', handleThemeChange);
       motionQuery.removeEventListener('change', handleMotionChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('globe:zoom', handleGlobeZoom);
