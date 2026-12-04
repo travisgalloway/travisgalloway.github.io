@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.svelte';
 import GlobeStage from '../components/GlobeStage.astro';
 import Hero from '../components/Hero.svelte';
+import PhotoRibbon from '../components/PhotoRibbon.svelte';
 import About from '../components/About.svelte';
 import Experience from '../components/Experience.svelte';
 import Projects from '../components/Projects.svelte';
@@ -14,12 +15,17 @@ import Contact from '../components/Contact.svelte';
   <Nav client:load />
   <main>
     <Hero client:load />
+    <PhotoRibbon client:load laneIndex={0} duration={115} />
     <GlobeStage>
       <About />
     </GlobeStage>
+    <PhotoRibbon client:visible laneIndex={1} reverse duration={130} />
     <Experience />
+    <PhotoRibbon client:visible laneIndex={2} duration={120} />
     <Education />
+    <PhotoRibbon client:visible laneIndex={3} reverse duration={135} />
     <Projects />
+    <PhotoRibbon client:visible laneIndex={4} duration={125} />
     <Contact />
   </main>
 </Base>

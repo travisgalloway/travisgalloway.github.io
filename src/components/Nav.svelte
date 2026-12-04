@@ -11,6 +11,7 @@
 
   let theme = $state('system');
   let menuOpen = $state(false);
+  let scrolled = $state(false);
 
   function applyTheme(t) {
     if (t === 'system') {
@@ -41,13 +42,21 @@
       theme = stored;
       applyTheme(stored);
     }
+
+    const onScroll = () => {
+      scrolled = window.scrollY > 12;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   });
 </script>
 
-<nav>
+<nav class:scrolled={scrolled || menuOpen}>
   <div class="nav-inner">
   <a href="/" class="wordmark">
-    <img src="/images/profile.jpeg" alt="Travis Galloway" width="32" height="32" class="nav-avatar" />
+    <img src="/images/profile.jpeg" alt="" width="32" height="32" class="nav-avatar" />
+    <span class="wordmark-name">Travis Galloway</span>
   </a>
   <button class="hamburger" onclick={toggleMenu} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
     {#if menuOpen}
@@ -80,11 +89,17 @@
     left: 0;
     right: 0;
     z-index: 100;
-    padding: 1.25rem 2rem;
-    background: color-mix(in srgb, var(--c-bg) 85%, transparent);
+    padding: 1.15rem 2rem;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, backdrop-filter 0.2s ease;
+  }
+
+  nav.scrolled {
+    background: color-mix(in srgb, var(--c-bg) 88%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--c-border-light);
+    border-bottom-color: var(--c-border-light);
   }
 
   .nav-inner {
@@ -101,7 +116,20 @@
     color: var(--c-text);
     display: flex;
     align-items: center;
+    gap: 0.65rem;
     flex-shrink: 0;
+  }
+
+  .wordmark:hover {
+    opacity: 1;
+  }
+
+  .wordmark-name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--c-text);
   }
 
   .nav-avatar {
@@ -117,9 +145,9 @@
   }
 
   .links a {
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     color: var(--c-text-muted);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     transition: color 0.2s ease;
   }
 
@@ -136,8 +164,10 @@
     border: none;
     cursor: pointer;
     color: var(--c-text-muted);
-    padding: 0.25rem;
-    border-radius: 4px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+    border-radius: 6px;
     transition: color 0.2s ease;
   }
 
@@ -153,8 +183,10 @@
     border: none;
     cursor: pointer;
     color: var(--c-text-muted);
-    padding: 0.25rem;
-    border-radius: 4px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+    border-radius: 6px;
     transition: color 0.2s ease;
   }
 

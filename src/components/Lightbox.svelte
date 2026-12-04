@@ -2,12 +2,16 @@
   let { photo = $bindable(null), showGlobeButton = true } = $props();
   let backdropEl = $state(null);
   let closeBtn = $state(null);
+  let previouslyFocused = null;
 
   function close() {
     photo = null;
+    previouslyFocused?.focus();
+    previouslyFocused = null;
   }
 
   function handleKeydown(e) {
+    if (!photo) return;
     if (e.key === 'Escape') close();
     if (e.key === 'Tab' && backdropEl) {
       const focusable = backdropEl.querySelectorAll(
@@ -46,6 +50,7 @@
 
   $effect(() => {
     if (photo && closeBtn) {
+      previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       closeBtn.focus();
     }
   });
@@ -94,7 +99,7 @@
   .lightbox-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: 200;
     background: rgba(0, 0, 0, 0.85);
     display: flex;
     align-items: center;

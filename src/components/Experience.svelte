@@ -84,7 +84,7 @@
   ];
 </script>
 
-<section id="experience" class="experience fade-in-up">
+<section id="experience" class="experience">
   <div class="inner">
     <h2>Experience</h2>
     {#each companies as company}
@@ -122,8 +122,7 @@
 
 <style>
   .experience {
-    padding: var(--space-xl) 2rem;
-    border-top: 1px solid var(--c-border-light);
+    padding: var(--space-section) 2rem;
   }
 
   .inner {
@@ -133,7 +132,7 @@
 
   h2 {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--text-heading);
     font-weight: 600;
     letter-spacing: -0.02em;
     margin-bottom: var(--space-lg);
@@ -141,15 +140,15 @@
   }
 
   .company {
-    margin-bottom: var(--space-md);
-    padding-bottom: var(--space-md);
-    border-bottom: 1px solid var(--c-border-light);
+    background: var(--c-surface);
+    border: 1px solid var(--c-border-light);
+    border-radius: 14px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .company:last-child {
-    border-bottom: none;
     margin-bottom: 0;
-    padding-bottom: 0;
   }
 
   .company-header {
@@ -175,13 +174,15 @@
 
   h3 {
     font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-size: var(--text-body);
     font-weight: 600;
     letter-spacing: -0.01em;
+    color: var(--c-text);
   }
 
   .period {
-    font-size: 0.8rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
     color: var(--c-text-muted);
     white-space: nowrap;
   }
@@ -205,13 +206,14 @@
   }
 
   .title {
-    font-size: 0.9rem;
+    font-size: var(--text-body);
     font-weight: 500;
     color: var(--c-text);
   }
 
   .role-period {
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
     color: var(--c-text-muted);
     white-space: nowrap;
   }
@@ -222,9 +224,9 @@
   }
 
   li {
-    font-size: 0.9rem;
+    font-size: var(--text-body);
     color: var(--c-text-muted);
-    line-height: 1.6;
+    line-height: 1.65;
     padding-left: 1rem;
     position: relative;
     margin-bottom: 0.35rem;
@@ -237,7 +239,11 @@
     color: var(--c-border);
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 600px) {
+    .company {
+      padding: 1.5rem;
+    }
+
     .role {
       margin-left: 0;
     }

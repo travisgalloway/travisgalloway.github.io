@@ -1,10 +1,13 @@
 :root {
-  --font-body: system-ui, -apple-system, sans-serif;
-  --font-display: system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --text-heading: 1.5rem;
+  --text-body: 0.95rem;
+  --text-sm: 0.85rem;
   --c-bg: #f5f5f5;
   --c-surface: #ffffff;
   --c-text: #1a1a1a;
-  --c-text-muted: #6b6b6b;
+  --c-text-muted: #595959;
   --c-accent: #166088;
   --c-accent-light: #e8e8e8;
   --c-border: #d4d4d4;
@@ -16,13 +19,14 @@
   --c-pin-lived: #70a9a1;
   --c-pin-visited: #9ec1a3;
   --c-country-visited: #cfe0c3;
-  --max-w: 680px;
+  --max-w: 780px;
   --max-w-wide: 1200px;
   --space-xs: 0.5rem;
   --space-sm: 1rem;
   --space-md: 2rem;
   --space-lg: 4rem;
   --space-xl: 6rem;
+  --space-section: 4.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -98,6 +102,12 @@ a {
 
 a:hover {
   opacity: 0.7;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
 }
 
 @keyframes fadeInUp {
