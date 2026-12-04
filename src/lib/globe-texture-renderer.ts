@@ -106,7 +106,11 @@ void main() {
   gl_FragColor = vec4(color, 1.0);
 }`;
 
-function compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
+function compileShader(
+  gl: WebGLRenderingContext,
+  type: number,
+  src: string,
+): WebGLShader | null {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, src);
@@ -119,7 +123,11 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string): We
   return shader;
 }
 
-function linkProgram(gl: WebGLRenderingContext, vs: WebGLShader, fs: WebGLShader): WebGLProgram | null {
+function linkProgram(
+  gl: WebGLRenderingContext,
+  vs: WebGLShader,
+  fs: WebGLShader,
+): WebGLProgram | null {
   const prog = gl.createProgram();
   if (!prog) return null;
   gl.attachShader(prog, vs);
@@ -157,10 +165,17 @@ export class GlobeTextureRenderer {
     this.canvas.style.display = 'none';
 
     // Try WebGL2 first, fall back to WebGL1
-    let gl = this.canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false });
+    let gl: WebGL2RenderingContext | WebGLRenderingContext | null =
+      this.canvas.getContext('webgl2', {
+        alpha: true,
+        premultipliedAlpha: false,
+      });
     this.isWebGL2 = !!gl;
     if (!gl) {
-      gl = this.canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false });
+      gl = this.canvas.getContext('webgl', {
+        alpha: true,
+        premultipliedAlpha: false,
+      });
     }
     if (!gl) throw new Error('WebGL not supported');
     this.gl = gl;
@@ -200,11 +215,11 @@ export class GlobeTextureRenderer {
       const posLoc = gl.getAttribLocation(prog, 'aPos');
       this.triBuffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.triBuffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-        -1, -1,
-         3, -1,
-        -1,  3,
-      ]), gl.STATIC_DRAW);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 3, -1, -1, 3]),
+        gl.STATIC_DRAW,
+      );
       gl.enableVertexAttribArray(posLoc);
       gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
     } else {

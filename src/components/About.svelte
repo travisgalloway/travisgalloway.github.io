@@ -1,4 +1,4 @@
-<section id="about" class="about fade-in-up">
+<section id="about" class="about">
   <div class="inner">
     <h2>About</h2>
     <div class="content">
@@ -27,8 +27,7 @@
 
 <style>
   .about {
-    padding: var(--space-xl) 2rem;
-    border-top: 1px solid var(--c-border-light);
+    padding: var(--space-section) 2rem;
   }
 
   .inner {
@@ -38,16 +37,29 @@
 
   h2 {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--text-heading);
     font-weight: 600;
     letter-spacing: -0.02em;
     margin-bottom: var(--space-md);
     color: var(--c-text);
   }
 
+  .content {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border-light);
+    border-radius: 14px;
+    padding: 2rem;
+  }
+
   p {
-    font-size: 0.9rem;
+    font-size: var(--text-body);
     color: var(--c-text-muted);
     line-height: 1.7;
+  }
+
+  @media (max-width: 600px) {
+    .content {
+      padding: 1.5rem;
+    }
   }
 </style>

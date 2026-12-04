@@ -82,15 +82,29 @@ export const stateHighlights = new Map<string, StateCategory>([
   ['Distrito Federal', 'visited'],
 ]);
 
-export const visitedCountries = new Map<string, Map<string, { lat: number; lng: number }>>([
+export const visitedCountries = new Map<
+  string,
+  Map<string, { lat: number; lng: number }>
+>([
   ['Australia', new Map([['Sydney', { lat: -33.8688, lng: 151.2093 }]])],
   ['Chile', new Map([['Santiago', { lat: -33.4489, lng: -70.6693 }]])],
-  ['Antarctica', new Map([['Antarctic Peninsula', { lat: -65.0, lng: -64.0 }]])],
+  [
+    'Antarctica',
+    new Map([['Antarctic Peninsula', { lat: -65.0, lng: -64.0 }]]),
+  ],
   ['United Kingdom', new Map([['London', { lat: 51.5074, lng: -0.1278 }]])],
   ['Netherlands', new Map([['Amsterdam', { lat: 52.3676, lng: 4.9041 }]])],
   ['Germany', new Map([['Munich', { lat: 48.1351, lng: 11.582 }]])],
   ['Austria', new Map([['Vienna', { lat: 48.2082, lng: 16.3738 }]])],
   ['Spain', new Map([['Madrid', { lat: 40.4168, lng: -3.7038 }]])],
+  ['Norway', new Map([['Bergen', { lat: 60.3913, lng: 5.3221 }]])],
+  [
+    'Sweden',
+    new Map([
+      ['Stockholm', { lat: 59.3293, lng: 18.0686 }],
+      ['Kiruna', { lat: 67.8558, lng: 20.2253 }],
+    ]),
+  ],
   ['Turkey', new Map([['Istanbul', { lat: 41.0082, lng: 28.9784 }]])],
   ['Kenya', new Map([['Masai Mara', { lat: -1.5, lng: 35.15 }]])],
   ['Uganda', new Map([['Jinja', { lat: 0.4244, lng: 33.2041 }]])],
@@ -118,6 +132,8 @@ export const countryCodeToName = new Map<string, string>([
   ['DE', 'Germany'],
   ['AT', 'Austria'],
   ['ES', 'Spain'],
+  ['NO', 'Norway'],
+  ['SE', 'Sweden'],
   ['TR', 'Turkey'],
   ['KE', 'Kenya'],
   ['UG', 'Uganda'],
@@ -134,11 +150,18 @@ export const countryCodeToName = new Map<string, string>([
   ['SV', 'El Salvador'],
 ]);
 
-export const nameToCode = new Map([...countryCodeToName].map(([c, n]) => [n, c]));
+export const nameToCode = new Map(
+  [...countryCodeToName].map(([c, n]) => [n, c]),
+);
 
 const standalonePins: Pin[] = [
   { lat: 44.98, lng: -93.27, category: 'home', location: 'Minneapolis, MN' },
-  { lat: 20.6597, lng: -103.3496, category: 'studyAbroad', location: 'Guadalajara, Mexico' },
+  {
+    lat: 20.6597,
+    lng: -103.3496,
+    category: 'studyAbroad',
+    location: 'Guadalajara, Mexico',
+  },
 ];
 
 export function getAllPins(): Pin[] {
@@ -163,7 +186,18 @@ export const sectionRotations: Record<string, [number, number, number]> = {
   about: [93.27, -44.98, 0],
 };
 
-export function getPhotoPins(manifest: { photos: Array<{ id: string; thumb: string; city: string | null; state: string | null; country: string | null; countryCode?: string | null; lat: number | null; lng: number | null }> }): PhotoPin[] {
+export function getPhotoPins(manifest: {
+  photos: Array<{
+    id: string;
+    thumb: string;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    countryCode?: string | null;
+    lat: number | null;
+    lng: number | null;
+  }>;
+}): PhotoPin[] {
   return manifest.photos
     .filter((p) => p.lat != null && p.lng != null && p.country != null)
     .map((p) => ({

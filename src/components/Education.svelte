@@ -1,45 +1,46 @@
 <script>
   const schools = [
     {
-      name: "University of Minnesota",
-      logo: "/images/umn.svg",
-      degree: "MS Software Engineering",
-      location: "Minneapolis",
+      name: 'University of Minnesota',
+      logo: '/images/umn.svg',
+      degree: 'MS Software Engineering',
+      location: 'Minneapolis',
     },
     {
-      name: "University of Idaho",
-      logo: "/images/uidaho.png",
-      degree: "BA Political Science",
-      location: "Moscow",
+      name: 'University of Idaho',
+      logo: '/images/uidaho.png',
+      degree: 'BA Political Science',
+      location: 'Moscow',
     },
   ];
 </script>
 
-<section id="education" class="education fade-in-up">
+<section id="education" class="education">
   <div class="inner">
     <h2>Education</h2>
-    {#each schools as school}
-      <div class="school">
-        <img
-          src={school.logo}
-          alt="{school.name} logo"
-          width="32"
-          height="32"
-          class="school-logo"
-        />
-        <div class="school-info">
-          <h3>{school.name}</h3>
-          <p>{school.degree} &middot; {school.location}</p>
+    <div class="school-grid">
+      {#each schools as school (school.name)}
+        <div class="school">
+          <img
+            src={school.logo}
+            alt="{school.name} logo"
+            width="36"
+            height="36"
+            class="school-logo"
+          />
+          <div class="school-info">
+            <h3>{school.name}</h3>
+            <p>{school.degree} &middot; {school.location}</p>
+          </div>
         </div>
-      </div>
-    {/each}
+      {/each}
+    </div>
   </div>
 </section>
 
 <style>
   .education {
-    padding: var(--space-xl) 2rem;
-    border-top: 1px solid var(--c-border-light);
+    padding: var(--space-section) 2rem;
   }
 
   .inner {
@@ -49,43 +50,55 @@
 
   h2 {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--text-heading);
     font-weight: 600;
     letter-spacing: -0.02em;
     margin-bottom: var(--space-lg);
     color: var(--c-text);
   }
 
+  .school-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
   .school {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: var(--space-sm);
-    padding-bottom: var(--space-sm);
-    border-bottom: 1px solid var(--c-border-light);
-  }
-
-  .school:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border-light);
+    border-radius: 14px;
   }
 
   .school-logo {
-    border-radius: 4px;
+    border-radius: 6px;
     flex-shrink: 0;
   }
 
   h3 {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: var(--text-body);
     font-weight: 600;
     letter-spacing: -0.01em;
+    margin-bottom: 0.15rem;
   }
 
   p {
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     color: var(--c-text-muted);
     line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .school-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .school {
+      padding: 1.25rem 1.5rem;
+    }
   }
 </style>
